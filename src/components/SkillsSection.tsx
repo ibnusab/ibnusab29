@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { SKILLS, type SkillItem } from '../data/skills';
 import { useReducedMotion } from '../hooks/useViewport';
+import { TechInteractiveGojo } from './TechInteractiveGojo';
 
 function SkillIcon({ id }: { id: string }) {
   const cls = 'h-4 w-4 text-[#68BFFF] sm:h-5 sm:w-5';
@@ -109,7 +110,7 @@ function SkillListRow({
             initial={reducedMotion ? undefined : { height: 0, opacity: 0 }}
             animate={reducedMotion ? undefined : { height: 'auto', opacity: 1 }}
             exit={reducedMotion ? undefined : { height: 0, opacity: 0 }}
-            transition={{ duration: reducedMotion ? 0.01 : 0.22, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: reducedMotion ? 0.01 : 0.28, ease: [0.22, 1, 0.36, 1] }}
             className="overflow-hidden"
           >
             <p className="pr-4 pb-3 pl-[56px] text-xs leading-relaxed text-[#8E9BB2] sm:pr-6 sm:pb-3.5 sm:pl-[72px] sm:text-sm">
@@ -160,6 +161,9 @@ export function SkillsSection() {
             />
           ))}
         </div>
+
+        {/* Interactive Video-to-3D Gojo Showcase */}
+        <TechInteractiveGojo />
       </div>
     </section>
   );

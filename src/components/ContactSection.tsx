@@ -13,10 +13,14 @@ import {
 import { PROFILE, type SocialLink } from '../data/profile';
 import { validateContactForm, type ContactFormInput } from '../utils/portfolioLogic';
 import { useReducedMotion } from '../hooks/useViewport';
+import { SceneErrorBoundary } from './3d/SceneErrorBoundary';
 
 const DomainSphereScene = lazy(() =>
   import('./3d/DomainSphereScene').then((mod) => ({ default: mod.DomainSphereScene })),
 );
+
+const GOJO_CONTACT_CUTOUT_SRC =
+  '/assets/aistudio/6145c8ba89f7fdfe1e9ba80f2b61052a.jpg_Cutout_53b82ed5.png';
 
 function SocialIcon({ id }: { id: SocialLink['id'] }) {
   const cls = 'h-5 w-5 text-[#68BFFF]';
@@ -235,12 +239,14 @@ export function ContactSection() {
   return (
     <section
       id="contact"
-      className="scroll-mt-16 sm:scroll-mt-20 relative overflow-hidden border-t border-white/5 bg-[#070B14] px-4 py-16 sm:px-8 sm:py-28 lg:px-12"
+      className="scroll-mt-16 sm:scroll-mt-20 relative overflow-hidden border-t border-white/5 bg-[#070B14] px-4 pt-16 pb-0 sm:px-8 sm:pt-28 sm:pb-0 lg:px-12"
     >
       {/* 3D Glowing Infinity Sphere Backdrop */}
-      <Suspense fallback={null}>
-        <DomainSphereScene />
-      </Suspense>
+      <SceneErrorBoundary>
+        <Suspense fallback={null}>
+          <DomainSphereScene />
+        </Suspense>
+      </SceneErrorBoundary>
 
       {/* Subtle readability scrim over 3D backdrop */}
       <div
@@ -295,6 +301,51 @@ export function ContactSection() {
             </a>
           ))}
         </div>
+
+        {/* Full-HD Transparent Gojo Satoru Cutout anchored cleanly at bottom of Contact */}
+        <motion.div
+          data-testid="contact-gojo-cutout"
+          initial={reducedMotion ? undefined : { opacity: 0, y: 18 }}
+          whileInView={reducedMotion ? undefined : { opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+          className="relative mx-auto mt-8 flex w-full max-w-[210px] justify-center sm:mt-10 sm:max-w-[248px] lg:max-w-[272px]"
+        >
+          {/* Subtle Infinity glow behind cutout */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-[82%] rounded-full bg-[radial-gradient(ellipse_at_bottom,rgba(55,139,255,0.28)_0%,rgba(192,132,252,0.12)_48%,transparent_76%)] blur-xl"
+          />
+
+          <motion.img
+            src={GOJO_CONTACT_CUTOUT_SRC}
+            alt="Gojo Satoru signature Limitless stance"
+            loading="lazy"
+            animate={
+              reducedMotion
+                ? undefined
+                : {
+                    y: [0, -5, 0],
+                  }
+            }
+            transition={
+              reducedMotion
+                ? undefined
+                : {
+                    duration: 4.8,
+                    repeat: Infinity,
+                    ease: 'easeInOut',
+                  }
+            }
+            className="relative z-10 block h-auto w-full select-none object-contain drop-shadow-[0_0_24px_rgba(104,191,255,0.22)]"
+          />
+
+          {/* Seamless bottom fade merging cutout lower edge cleanly into the #070B14 footer border */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-[-24px] bottom-0 z-20 h-14 bg-gradient-to-t from-[#070B14] via-[#070B14]/75 to-transparent sm:h-16"
+          />
+        </motion.div>
       </div>
     </section>
   );

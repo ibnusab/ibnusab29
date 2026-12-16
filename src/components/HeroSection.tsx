@@ -1,28 +1,21 @@
-import { useRef } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowDown, ArrowUpRight, RotateCcw } from 'lucide-react';
+import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import { PROFILE } from '../data/profile';
 import { useReducedMotion } from '../hooks/useViewport';
+import { useDelayedVideoLoop } from '../hooks/useDelayedVideoLoop';
 
 const HERO_VIDEO_SRC =
   '/assets/aistudio/WhatsApp_Video_2026-12-16_at_17.58.58_fb31f68c.mp4';
 
 export function HeroSection() {
-  const videoRef = useRef<HTMLVideoElement | null>(null);
   const reducedMotion = useReducedMotion();
+  const { videoRef, isResting, handleEnded } = useDelayedVideoLoop(2200);
 
   const handleExploreWork = () => {
     const el = document.querySelector('#projects');
     if (el) {
       el.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
     }
-  };
-
-  const handleReplayVideo = () => {
-    const video = videoRef.current;
-    if (!video) return;
-    video.currentTime = 0;
-    void video.play();
   };
 
   const fadeProps = (delay: number) =>
@@ -112,37 +105,36 @@ export function HeroSection() {
           {...fadeProps(0.16)}
           className="order-1 relative flex flex-col items-center lg:order-2 lg:col-span-6"
         >
-          <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-[#68BFFF]/20 bg-[#070B14] shadow-[0_24px_60px_rgba(0,0,0,0.55)] lg:aspect-[16/11]">
+          <div
+            data-testid="hero-video-frame"
+            data-resting={isResting ? 'true' : 'false'}
+            className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-[#68BFFF]/20 bg-[#070B14] shadow-[0_24px_60px_rgba(0,0,0,0.55)] lg:aspect-[16/11]"
+          >
+            {/* Subtle atmospheric infinity glow visible smoothly during loop pause */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(55,139,255,0.22)_0%,rgba(192,132,252,0.1)_42%,rgba(7,11,20,0.95)_80%)]"
+            />
+
             <video
               ref={videoRef}
               src={HERO_VIDEO_SRC}
               autoPlay
-              loop
               muted
               playsInline
               preload="auto"
+              onEnded={handleEnded}
               aria-label="Gojo Satoru Hollow Purple visual animation"
-              className="h-full w-full object-cover object-center"
+              className={`relative z-10 h-full w-full object-cover object-center will-change-[opacity] transition-opacity duration-700 ease-in-out ${
+                isResting ? 'opacity-0' : 'opacity-100'
+              }`}
             />
 
             {/* Subtle edge vignette blending video seamlessly into #070B14 */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 shadow-[inset_0_0_38px_14px_#070B14] sm:shadow-[inset_0_0_52px_20px_#070B14]"
+              className="pointer-events-none absolute inset-0 z-20 shadow-[inset_0_0_38px_14px_#070B14] sm:shadow-[inset_0_0_52px_20px_#070B14]"
             />
-
-            {/* Icon-only Replay Control */}
-            <div className="absolute right-2.5 bottom-2.5 z-20 sm:right-3 sm:bottom-3">
-              <button
-                type="button"
-                onClick={handleReplayVideo}
-                aria-label="Replay video animation"
-                title="Replay video"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/15 bg-[#070B14]/85 text-[#EAF5FF] transition-colors hover:border-[#C084FC]/60 hover:text-[#C084FC] sm:h-10 sm:w-10"
-              >
-                <RotateCcw className="h-4 w-4 text-[#C084FC]" />
-              </button>
-            </div>
           </div>
         </motion.div>
       </div>

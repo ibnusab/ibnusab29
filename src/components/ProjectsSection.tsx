@@ -3,7 +3,11 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ExternalLink, X } from 'lucide-react';
 import { PROJECTS, type ProjectItem } from '../data/projects';
 import { useReducedMotion } from '../hooks/useViewport';
+import { useDelayedVideoLoop } from '../hooks/useDelayedVideoLoop';
 import { ProjectBlueprint } from './ProjectBlueprint';
+
+const PROJECT_SHOWCASE_VIDEO_SRC =
+  '/assets/aistudio/ssstik.io_1797420780325__1__47c12315.mp4';
 
 function ProjectListRow({
   project,
@@ -113,7 +117,7 @@ function ProjectDetailModal({
             initial={reducedMotion ? undefined : { opacity: 0, scale: 0.97, y: 12 }}
             animate={reducedMotion ? undefined : { opacity: 1, scale: 1, y: 0 }}
             exit={reducedMotion ? undefined : { opacity: 0, scale: 0.97, y: 12 }}
-            transition={{ duration: reducedMotion ? 0.01 : 0.25, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: reducedMotion ? 0.01 : 0.28, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
             className="relative max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-[#68BFFF]/25 bg-[#0D1422] shadow-2xl"
           >
@@ -206,6 +210,63 @@ function ProjectDetailModal({
   );
 }
 
+function ProjectsShowcaseVideo() {
+  const reducedMotion = useReducedMotion();
+  const { videoRef, isResting, handleEnded } = useDelayedVideoLoop(2200);
+
+  return (
+    <motion.div
+      data-testid="projects-video-showcase"
+      data-resting={isResting ? 'true' : 'false'}
+      initial={reducedMotion ? undefined : { opacity: 0, y: 14 }}
+      whileInView={reducedMotion ? undefined : { opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+      className="mt-8 overflow-hidden rounded-2xl border border-[#68BFFF]/20 bg-[#0D1422]/85 p-5 shadow-[0_24px_60px_rgba(0,0,0,0.45)] sm:mt-10 sm:p-8"
+    >
+      <div className="grid grid-cols-1 items-center gap-6 md:grid-cols-12 md:gap-8">
+        <div className="flex flex-col items-start md:col-span-7">
+          <p className="text-xs font-medium tracking-[0.18em] text-[#68BFFF] uppercase">
+            Limitless Craft
+          </p>
+          <h3 className="mt-2 font-display text-xl font-bold tracking-tight text-[#EAF5FF] sm:text-3xl">
+            Learning, Building, Improving
+          </h3>
+          <p className="mt-3 max-w-lg text-xs leading-relaxed text-[#8E9BB2] sm:text-sm">
+            As an Information Systems student and beginner programmer, every project is a step toward writing cleaner code, designing clearer layouts, and solving real everyday problems.
+          </p>
+        </div>
+
+        <div className="flex justify-center md:col-span-5 md:justify-end">
+          <div className="relative aspect-square w-full max-w-[290px] overflow-hidden rounded-2xl border border-[#68BFFF]/25 bg-[#070B14] shadow-[0_20px_50px_rgba(0,0,0,0.6)] sm:max-w-[330px]">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(55,139,255,0.22)_0%,rgba(192,132,252,0.1)_42%,rgba(7,11,20,0.95)_80%)]"
+            />
+            <video
+              ref={videoRef}
+              src={PROJECT_SHOWCASE_VIDEO_SRC}
+              autoPlay
+              muted
+              playsInline
+              preload="auto"
+              onEnded={handleEnded}
+              aria-label="Gojo Satoru Limitless and Hollow Purple anime showcase"
+              className={`relative z-10 h-full w-full object-cover object-center will-change-[opacity] transition-opacity duration-700 ease-in-out ${
+                isResting ? 'opacity-0' : 'opacity-100'
+              }`}
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 z-20 shadow-[inset_0_0_36px_14px_#070B14]"
+            />
+          </div>
+        </div>
+      </div>
+    </motion.div>
+  );
+}
+
 export function ProjectsSection() {
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
 
@@ -240,6 +301,9 @@ export function ProjectsSection() {
             />
           ))}
         </div>
+
+        {/* Bottom Visual Showcase Video */}
+        <ProjectsShowcaseVideo />
       </div>
 
       <ProjectDetailModal
