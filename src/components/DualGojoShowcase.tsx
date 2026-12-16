@@ -47,11 +47,10 @@ const SPARKS = [
 export function DualGojoShowcase() {
   const reducedMotion = useReducedMotion();
   const [beat, setBeat] = useState<DualBeat>('fusion');
-  const [autoPlay, setAutoPlay] = useState(true);
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
 
   useEffect(() => {
-    if (reducedMotion || !autoPlay) return;
+    if (reducedMotion) return;
     const id = window.setInterval(() => {
       setBeat((prev) => {
         const nextIdx = (BEAT_ORDER.indexOf(prev) + 1) % BEAT_ORDER.length;
@@ -59,7 +58,7 @@ export function DualGojoShowcase() {
       });
     }, 2700);
     return () => window.clearInterval(id);
-  }, [autoPlay, reducedMotion]);
+  }, [reducedMotion]);
 
   const meta = BEAT_META[beat];
 
@@ -277,73 +276,17 @@ export function DualGojoShowcase() {
         </div>
       )}
 
-      {/* Subtle Bottom Edge Gradient for Legible Controls */}
+      {/* Subtle Bottom Edge Gradient + Clean Profile Caption */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#070B14] via-[#070B14]/70 to-transparent"
       />
 
-      {/* Top-Left Technique Label */}
-      <div className="pointer-events-none absolute top-3 left-3 z-10 flex items-center gap-2">
-        <span
-          className="rounded-md border border-white/10 bg-[#070B14]/75 px-2 py-0.5 font-mono text-[10px] font-medium tracking-[0.16em] uppercase sm:text-[11px]"
-          style={{ color: meta.accent }}
-        >
-          {meta.label}
-        </span>
-      </div>
-
-      {/* Bottom Interactive Controls + Profile Caption */}
-      <div className="absolute right-3 bottom-3 left-3 z-10 flex items-center justify-between gap-2">
+      <div className="pointer-events-none absolute right-3 bottom-3 left-3 z-10 flex items-center justify-between gap-2">
         <span className="truncate text-[11px] font-medium text-[#8E9BB2]">
           {PROFILE.name}
           <span className="hidden sm:inline"> · {PROFILE.location}</span>
         </span>
-
-        <div
-          className="flex shrink-0 items-center gap-0.5 rounded-lg border border-white/10 bg-[#070B14]/90 p-1 sm:gap-1"
-          role="group"
-          aria-label="Gojo dual technique animation mode"
-        >
-          {(['blue', 'red', 'fusion'] as const).map((mode) => {
-            const active = beat === mode && !autoPlay;
-            const highlight = beat === mode;
-            const activeClass =
-              mode === 'blue'
-                ? 'bg-[#378BFF]/30 text-[#EAF5FF]'
-                : mode === 'red'
-                  ? 'bg-[#EF4444]/30 text-[#FFE4E6]'
-                  : 'bg-[#A855F7]/30 text-[#F3E8FF]';
-            return (
-              <button
-                key={mode}
-                type="button"
-                onClick={() => {
-                  setBeat(mode);
-                  setAutoPlay(false);
-                }}
-                aria-pressed={active}
-                className={`rounded-md px-1.5 py-1 text-[10px] font-semibold uppercase tracking-wider transition-colors sm:px-2 ${
-                  highlight ? activeClass : 'text-[#8E9BB2] hover:text-[#EAF5FF]'
-                }`}
-              >
-                {mode === 'blue' ? 'Blue' : mode === 'red' ? 'Red' : 'Fusion'}
-              </button>
-            );
-          })}
-          <button
-            type="button"
-            onClick={() => setAutoPlay((prev) => !prev)}
-            aria-pressed={autoPlay}
-            className={`rounded-md px-1.5 py-1 text-[10px] font-semibold uppercase tracking-wider transition-colors sm:px-2 ${
-              autoPlay
-                ? 'bg-[#A855F7]/30 text-[#F3E8FF]'
-                : 'text-[#8E9BB2] hover:text-[#EAF5FF]'
-            }`}
-          >
-            Auto
-          </button>
-        </div>
       </div>
     </div>
   );

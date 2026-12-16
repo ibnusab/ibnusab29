@@ -1,21 +1,14 @@
-import { Suspense, lazy, useState } from 'react';
+import { useRef } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowDown, ArrowUpRight, Eye, EyeOff, RotateCcw } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, RotateCcw } from 'lucide-react';
 import { PROFILE } from '../data/profile';
 import { useReducedMotion } from '../hooks/useViewport';
-import type { HollowPurplePhaseId } from './3d/hollowPurpleTimeline';
 
-const GojoScene = lazy(() =>
-  import('./3d/GojoScene').then((mod) => ({ default: mod.GojoScene })),
-);
+const HERO_VIDEO_SRC =
+  '/assets/aistudio/WhatsApp_Video_2026-12-16_at_17.58.58_fb31f68c.mp4';
 
 export function HeroSection() {
-  const [eyesRevealed, setEyesRevealed] = useState(true);
-  const [replayNonce, setReplayNonce] = useState(0);
-  const [phase, setPhase] = useState<{ id: HollowPurplePhaseId; label: string }>({
-    id: 'invocation',
-    label: 'Invocation',
-  });
+  const videoRef = useRef<HTMLVideoElement | null>(null);
   const reducedMotion = useReducedMotion();
 
   const handleExploreWork = () => {
@@ -23,6 +16,13 @@ export function HeroSection() {
     if (el) {
       el.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
     }
+  };
+
+  const handleReplayVideo = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    video.currentTime = 0;
+    void video.play();
   };
 
   const fadeProps = (delay: number) =>
@@ -107,67 +107,41 @@ export function HeroSection() {
           </motion.div>
         </div>
 
-        {/* RIGHT SIDE (Desktop) / FIRST (Mobile): Seamless 3D Gojo Hollow Purple Experience */}
+        {/* RIGHT SIDE (Desktop) / FIRST (Mobile): Gojo Hollow Purple Video Visual */}
         <motion.div
           {...fadeProps(0.16)}
           className="order-1 relative flex flex-col items-center lg:order-2 lg:col-span-6"
         >
-          <div
-            data-phase={phase.id}
-            className="relative h-[270px] w-full overflow-hidden rounded-2xl bg-[#070B14] sm:h-[380px] lg:h-[560px]"
-          >
-            <Suspense
-              fallback={
-                <div className="flex h-full w-full items-center justify-center bg-[#070B14] text-xs tracking-wider text-[#8E9BB2]">
-                  Initializing 3D Scene...
-                </div>
-              }
-            >
-              <GojoScene
-                eyesRevealed={eyesRevealed}
-                replayNonce={replayNonce}
-                onPhaseChange={setPhase}
-              />
-            </Suspense>
-
-            {/* Subtle edge vignette melting canvas seamlessly into #070B14 */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 shadow-[inset_0_0_40px_18px_#070B14] sm:shadow-[inset_0_0_54px_24px_#070B14]"
+          <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-[#68BFFF]/20 bg-[#070B14] shadow-[0_24px_60px_rgba(0,0,0,0.55)] lg:aspect-[16/11]">
+            <video
+              ref={videoRef}
+              src={HERO_VIDEO_SRC}
+              autoPlay
+              loop
+              muted
+              playsInline
+              preload="auto"
+              aria-label="Gojo Satoru Hollow Purple visual animation"
+              className="h-full w-full object-cover object-center"
             />
 
-            {/* Compact Bottom Dock: Technique Phase Label + Replay + Blindfold/Six Eyes Toggle */}
-            <div className="absolute right-2.5 bottom-2.5 left-2.5 z-20 flex items-center justify-between gap-2 sm:right-3 sm:bottom-3 sm:left-3">
-              <span className="hidden font-mono text-[11px] tracking-[0.18em] text-[#C084FC]/90 uppercase sm:inline-block">
-                {phase.label}
-              </span>
+            {/* Subtle edge vignette blending video seamlessly into #070B14 */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 shadow-[inset_0_0_38px_14px_#070B14] sm:shadow-[inset_0_0_52px_20px_#070B14]"
+            />
 
-              <div className="ml-auto flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setReplayNonce((n) => n + 1)}
-                  aria-label="Replay Hollow Purple animation"
-                  title="Replay Hollow Purple animation"
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/15 bg-[#070B14]/90 text-[#EAF5FF] transition-colors hover:border-[#C084FC]/60 hover:text-[#C084FC] shrink-0 sm:h-10 sm:w-10"
-                >
-                  <RotateCcw className="h-4 w-4 text-[#C084FC]" />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setEyesRevealed((prev) => !prev)}
-                  aria-pressed={eyesRevealed}
-                  aria-label={eyesRevealed ? 'Wear Blindfold' : 'Reveal Six Eyes'}
-                  title={eyesRevealed ? 'Wear Blindfold' : 'Reveal Six Eyes'}
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#68BFFF]/30 bg-[#070B14]/90 text-[#EAF5FF] transition-colors hover:border-[#68BFFF] hover:text-[#68BFFF] shrink-0 sm:h-10 sm:w-10"
-                >
-                  {eyesRevealed ? (
-                    <EyeOff className="h-4 w-4 text-[#68BFFF]" />
-                  ) : (
-                    <Eye className="h-4 w-4 text-[#68BFFF]" />
-                  )}
-                </button>
-              </div>
+            {/* Icon-only Replay Control */}
+            <div className="absolute right-2.5 bottom-2.5 z-20 sm:right-3 sm:bottom-3">
+              <button
+                type="button"
+                onClick={handleReplayVideo}
+                aria-label="Replay video animation"
+                title="Replay video"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/15 bg-[#070B14]/85 text-[#EAF5FF] transition-colors hover:border-[#C084FC]/60 hover:text-[#C084FC] sm:h-10 sm:w-10"
+              >
+                <RotateCcw className="h-4 w-4 text-[#C084FC]" />
+              </button>
             </div>
           </div>
         </motion.div>

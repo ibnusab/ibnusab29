@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Menu, X } from 'lucide-react';
+import { Menu, Volume2, VolumeX, X } from 'lucide-react';
 import { PROFILE } from '../data/profile';
 import { computeScrollProgress } from '../utils/portfolioLogic';
 import { useReducedMotion } from '../hooks/useViewport';
@@ -20,9 +20,15 @@ const NAV_ITEMS: NavItem[] = [
 
 interface NavbarProps {
   onContactClick: () => void;
+  soundPlaying: boolean;
+  onToggleSound: () => void;
 }
 
-export function Navbar({ onContactClick }: NavbarProps) {
+export function Navbar({
+  onContactClick,
+  soundPlaying,
+  onToggleSound,
+}: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const [progress, setProgress] = useState(0);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -123,8 +129,27 @@ export function Navbar({ onContactClick }: NavbarProps) {
             ))}
           </nav>
 
-          {/* Zone 3: Single Primary Action + Mobile Menu Trigger */}
+          {/* Zone 3: Sound Toggle + Primary Action + Mobile Menu Trigger */}
           <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={onToggleSound}
+              aria-pressed={soundPlaying}
+              aria-label={soundPlaying ? 'Mute background sound' : 'Play background sound'}
+              title={soundPlaying ? 'Mute background sound' : 'Play background sound'}
+              className={`inline-flex h-9 w-9 items-center justify-center rounded-lg border transition-colors duration-150 sm:h-9 sm:w-9 ${
+                soundPlaying
+                  ? 'border-[#68BFFF]/45 bg-[#378BFF]/18 text-[#68BFFF]'
+                  : 'border-white/10 bg-[#0D1422] text-[#8E9BB2] hover:border-[#68BFFF]/40 hover:text-[#EAF5FF]'
+              }`}
+            >
+              {soundPlaying ? (
+                <Volume2 className="h-4 w-4" />
+              ) : (
+                <VolumeX className="h-4 w-4" />
+              )}
+            </button>
+
             <button
               type="button"
               onClick={onContactClick}
